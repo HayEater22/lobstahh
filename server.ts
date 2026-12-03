@@ -118,7 +118,8 @@ teamsList.forEach((t, idx) => {
 });
 
 // Import Jimp for PNG generation on server boot
-import Jimp from "jimp";
+import { Jimp, loadFont } from "jimp";
+import { SANS_16_WHITE, SANS_8_WHITE } from "jimp/fonts";
 
 function hexToJimpColor(hex: string): number {
   const cleanHex = hex.replace("#", "");
@@ -127,8 +128,8 @@ function hexToJimpColor(hex: string): number {
 
 async function generatePngLogos() {
   try {
-    const fontMain = await Jimp.loadFont(Jimp.FONT_SANS_16_WHITE);
-    const fontSub = await Jimp.loadFont(Jimp.FONT_SANS_8_WHITE);
+    const fontMain = await loadFont(SANS_16_WHITE);
+    const fontSub = await loadFont(SANS_8_WHITE);
 
     // Generate Sponsor PNGs
     for (let i = 0; i < sponsorsList.length; i++) {
@@ -141,7 +142,7 @@ async function generatePngLogos() {
       }
       const sp = sponsorsList[i];
       // Create a 160x80 card with 0x0c0c0eff deep charcoal background
-      const image = new Jimp(160, 80, 0x0c0c0eff);
+      const image = new Jimp({ width: 160, height: 80, color: 0x0c0c0eff });
 
       // Draw a subtle border around the entire card
       const borderColor = 0x222226ff;
@@ -218,10 +219,10 @@ async function generatePngLogos() {
       }
 
       // Print clean, properly nested typography using Sans 16/8
-      image.print(fontMain, 46, 20, sp.name);
-      image.print(fontSub, 46, 42, sp.sub);
+      image.print({ font: fontMain, x: 46, y: 20, text: sp.name });
+      image.print({ font: fontSub, x: 46, y: 42, text: sp.sub });
 
-      await image.writeAsync(path.join(assetsDir, `Sponsor_${i + 1}.png`));
+      await image.write(path.join(assetsDir, `Sponsor_${i + 1}.png`) as `${string}.png`);
     }
 
     // Generate Team PNGs
@@ -234,7 +235,7 @@ async function generatePngLogos() {
         }
       }
       const t = teamsList[i];
-      const image = new Jimp(120, 120, 0x0c0c0eff);
+      const image = new Jimp({ width: 120, height: 120, color: 0x0c0c0eff });
 
       // Draw subtle border around the entire card
       const borderColor = 0x222226ff;
@@ -330,10 +331,10 @@ async function generatePngLogos() {
         }
       }
 
-      image.print(fontMain, 14, 70, `#${t.num}`);
-      image.print(fontSub, 14, 90, t.name);
+      image.print({ font: fontMain, x: 14, y: 70, text: `#${t.num}` });
+      image.print({ font: fontSub, x: 14, y: 90, text: t.name });
 
-      await image.writeAsync(path.join(assetsDir, `Team_logo_${i + 1}.png`));
+      await image.write(path.join(assetsDir, `Team_logo_${i + 1}.png`) as `${string}.png`);
     }
     console.log("Successfully generated procedural high-contrast sponsor and host team PNGs in assets.");
   } catch (err) {
